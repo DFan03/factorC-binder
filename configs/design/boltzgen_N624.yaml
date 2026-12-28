@@ -1,0 +1,16 @@
+# BoltzGen design spec, Factor C Sushi4 (UniProt 574-636), epitope around N624. binding_types is a SOFT constraint.
+# Residue indices below are 1-based positions in the 63-residue target = UniProt number - 573
+# (epitope UniProt 574,575,598,599,622-628 -> 1,2,25,26,49-55); verified with `boltzgen check` (see run folder).
+entities:
+  - protein:
+      id: B
+      sequence: 60..100
+  - file:
+      path: __TARGET_PDB__
+      include:
+        - chain:
+            id: A
+      binding_types:
+        - chain:
+            id: A
+            binding: 1,2,25,26,49,50,51,52,53,54,55

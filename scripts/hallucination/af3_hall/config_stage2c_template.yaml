@@ -1,0 +1,66 @@
+# Stage-2C Glyco-N624 Directed Evolution Template (af3_hall)
+# Mode A (default below): Fast 63-aa Sushi4 (574-636, target_n_pos=51) with in-loop intact-CTLD clash repulsion
+# Mode B (direct arm2): Set target_fasta to arm2_436_650.fasta (215 aa), target_n_pos: 189,
+#   ctld_clash_ref_cif: null, ctld_clash_weight: 0.0, and target_msa_json to arm2/full MSA cache.
+name: stage2c_sushi4_a3g0f_evolve
+arm: glyco
+hotspot_mode: STEM_FUC
+source_backbone: lead_seed
+
+# Target & covalent glycan (Mode A: 63-aa Sushi4; switch to target_n_pos: 189 for 215-aa arm2)
+target_pdb: <DATA_ROOT>/pd/runs/2026-11-20_N624_dryrun20_archive/target/target_Sushi4_574-636.pdb
+target_chain: A
+target_n_pos: 51
+glycoform: A3G0F
+include_bare: true
+target_msa_json: <DATA_ROOT>/pd/runs/2026-11-20_factorC_predict/af3_msa_cache/msa_full/msa_full_data.json
+
+# In-loop intact-CTLD clash repulsion (aligns Sushi4 CA 1..63 onto arm2 A139..201; <5 ms/step)
+ctld_clash_ref_cif: <DATA_ROOT>/pd/runs/2026-11-24_N624_glyco_mc2/targets/af3_out/arm2_bare/arm2_bare_model.cif
+ctld_clash_weight: 0.25
+ctld_s4_ref_range: [139, 201]
+
+# Starting binder sequence (provide binder_seq=... or seq_file=... on CLI)
+binder_seq: null
+seq_file: null
+seq_ids: null
+ref_cif: null
+
+# AF3 v3.0.1 fast Stage-2C inference (REC=3, S=1, hot JAX in-memory)
+backend: in_memory
+num_recycles: 3
+num_diffusion_samples: 1
+flash_attention: triton
+
+# Interface-only directed evolution MCMC (0 Cys / 0 Pro / 0 N-X-S/T enforced)
+steps: 50
+proposals_per_step: 1
+T_init: 0.03
+half_life: 25.0
+temp_schedule: exp
+margin: 0.0
+mutation_rate: "3-1"
+mutation_method: blosum
+blosum_temp: 1.0
+mask_mode: interface
+interface_dist: 6.0
+p_nonint: 0.0
+exclude_aa: "CP"
+forbid_sequon: true
+
+# Objective J = w1*ipSAE_min_glyco + w2*(ipTM_glyco - ipTM_bare) + w3*delta_ipSAE_min + w4*hbonds_glycan - w5*RMSD_core - ctld_penalty
+losses: glyco_delta
+w1_ipsae_glyco: 1.0
+w2_delta_iptm: 1.0
+w3_delta_ipsae: 1.0
+w4_hbonds_glycan: 0.05
+w5_rmsd_core: 0.10
+pae_cutoff: 10.0
+dist_cutoff: 10.0
+hbond_cutoff: 3.5
+
+seed: 0
+tmp_root: <DATA_ROOT>/tmp
+jax_cache_dir: <DATA_ROOT>/tmp/jax_cache_af3
+out_root: <DATA_ROOT>/pd/runs
+log_dir: <DATA_ROOT>/logs

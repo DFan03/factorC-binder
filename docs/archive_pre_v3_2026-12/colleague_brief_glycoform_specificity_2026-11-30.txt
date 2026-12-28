@@ -1,0 +1,86 @@
+INDEPENDENT SCIENTIFIC CONSULTATION BRIEF — TRUE GLYCOFORM SPECIFICITY FOR A3G3F AT FACTOR C Asn624
+====================================================================================================
+
+1. PROJECT GOAL & CRITICAL CORRECTION TO PRIOR BRIEF
+We are engineering a protein binder to detect a SPECIFIC N-glycoform — core-fucosylated, fully galactosylated, tri-antennary complex N-glycan (A3G3F / FA3G3; 12 monosaccharides, zero sialic acid) — at site Asn624 (UniProt P28175; Sushi domain 4) of horseshoe crab Factor C (mature length 994 aa).
+
+CRITICAL REQUIREMENT CLARIFICATION:
+We do NOT want an occupancy sensor that merely detects "a core-fucosylated N-glycan is present at Asn624." Our assay must specifically discriminate the A3G3F glycoform from the REAL competing N-glycoforms actually present at Asn624 in our protein samples.
+
+2. MEASURED MASS-SPECTROMETRY GLYCOFORM DISTRIBUTION AT Asn624
+Two independent LC-MS/MS glycoproteomics runs on our Factor C samples measured the following exact relative abundances at Asn624 (zero NeuAc/NeuGc sialylated species were detected in either run):
+
+Run 1 (Site Asn624):
+- A1G0F      (GlcNAc3 Man3 Fuc1)       : 14.57%
+- A3G0F      (GlcNAc5 Man3 Fuc1)       : 14.38%
+- A3G1F      (GlcNAc5 Man3 Gal1 Fuc1)  : 13.94%
+- A2G0F      (GlcNAc4 Man3 Fuc1)       : 13.90%
+- A3G3F      (GlcNAc5 Man3 Gal3 Fuc1)  :  9.68%   <-- TARGET GLYCOFORM
+- A1G0M4F    (GlcNAc3 Man4 Fuc1)       :  8.85%
+- A1G0M5F    (GlcNAc3 Man5 Fuc1)       :  8.26%
+- A4G2F      (GlcNAc6 Man3 Gal2 Fuc1)  :  7.10%
+- A4G0F      (GlcNAc6 Man3 Fuc1)       :  6.63%
+- Bare/Unglycosylated                  :  2.70%
+Totals: 97.31% glycosylated; 97.31% core-fucosylated (100% of glycosylated); 66.59% agalactosylated (G0); 13.94% mono-galactosylated (G1); 7.10% di-galactosylated (G2, A4G2F); 9.68% tri-galactosylated (G3, A3G3F).
+
+Run 2 (Site Asn624):
+- A3G0F      (GlcNAc5 Man3 Fuc1)       : 20.08%
+- A2G0F      (GlcNAc4 Man3 Fuc1)       : 18.91%
+- A1G0F      (GlcNAc3 Man3 Fuc1)       : 14.82%
+- A3G1F      (GlcNAc5 Man3 Gal1 Fuc1)  : 10.91%
+- A2G1F      (GlcNAc4 Man3 Gal1 Fuc1)  :  8.47%
+- A4G0F      (GlcNAc6 Man3 Fuc1)       :  7.62%
+- A4G2F      (GlcNAc6 Man3 Gal2 Fuc1)  :  6.78%
+- A3G0       (GlcNAc5 Man3)            :  3.84%
+- A2G0       (GlcNAc4 Man3)            :  3.76%
+- A1G0       (GlcNAc3 Man3)            :  2.20%
+- Bare/None                            :  2.62%
+Totals: 97.39% glycosylated; 87.59% core-fucosylated; 71.23% agalactosylated (G0); 19.38% mono-galactosylated (G1); 6.78% di-galactosylated (G2, A4G2F); 0% A3G3F detected.
+
+WHAT THESE DATA PROVE ABOUT EPITOPE SPECIFICITY:
+1. Bare Factor C is only 2.6-2.7%. The real discrimination challenge is NOT glycan vs bare protein — it is A3G3F (9.68% in Run 1, 0% in Run 2) against ~88-97% competing N-glycans at the EXACT SAME Asn624 site!
+2. The proximal core-fucosylated stem (Asn624-GlcNAc1[alpha1,6-Fuc]-GlcNAc2-Man3) is shared by 87.6% to 97.3% of ALL Factor C at Asn624. A binder anchored primarily on the proximal core-Fuc stem will cross-react strongly with A1G0F, A2G0F, A3G0F, A3G1F, A1G0M4F/M5F, A4G0F, and A4G2F — completely failing glycoform specificity.
+3. Even the 3rd-antenna beta1,4-GlcNAc branch point alone is shared by A3G0F (14.4-20.1%), A3G1F (10.9-13.9%), A4G0F (6.6-7.6%), and A4G2F (6.8-7.1%) — totaling 42-46% of all Factor C (~4.5x more abundant than A3G3F).
+4. Conversely, 66.6-71.2% of Asn624 Factor C has ZERO galactose (G0), and another 13.9-19.4% has ONLY ONE galactose (G1). A3G3F is the ONLY species with 3 uncapped terminal beta1,4-Gal residues (G3); the only other multi-galactosylated competitor is tetra-antennary di-galactosylated A4G2F (6.8-7.1%, which carries an extra beta1,6-GlcNAc branch on the alpha1,6-Man arm).
+
+3. EXACT 12-SUGAR A3G3F TOPOLOGY & EMPIRICAL STRUCTURAL CONTEXT
+Our A3G3F isomer is the GnT-IV 2,4-branched tri-antennary glycan:
+- Core stem: Asn624 -> GlcNAc1(beta) [with alpha1,6-Fuc on O6] -> GlcNAc2(beta1,4) -> beta-Man3(beta1,4)
+- alpha1,3-Man arm (NO omega torsion; 2,4-di-substituted):
+  - Branch 1: Man(alpha1,3) -O2-> GlcNAc(beta1,2) -O4-> Gal-L(beta1,4)
+  - Branch 2 (3rd antenna): Man(alpha1,3) -O4-> GlcNAc(beta1,4) -O4-> Gal-M(beta1,4)
+- alpha1,6-Man arm (has gg/gt omega torsion with ~7 kcal/mol barrier; 2-mono-substituted):
+  - Branch 3: Man(alpha1,6) -O2-> GlcNAc(beta1,2) -O4-> Gal-N(beta1,4)
+  (Note: A4G2F adds a 4th GlcNAc at alpha1,6-Man O6, which is free/unsubstituted in A3G3F.)
+
+Additional operational constraints from the PI:
+- We are optimizing purely for binding affinity AND true glycoform specificity (A3G3F over the measured Asn624 competitors above). We are agnostic to fold/architecture (de novo single domain, engineered multi-pocket lectin, tandem repeat, oligomeric/bivalent/trivalent array, or lectin + protein contact) — whatever delivers genuine high-affinity A3G3F specificity with highest wet-lab hit rate.
+- Notice a striking structural feature: Gal-L and Gal-M sit on the SAME alpha1,3-Man arm (beta1,2 and beta1,4 branches), completely bypassing the Man(alpha1-6) gg/gt omega-torsion barrier, while Gal-N sits on the alpha1,6-Man arm.
+- We have explicit-solvent MD (AMBER ff14SB + GLYCAM06j-1 + OPC, 100 ns multi-seed gg/gt) currently running on intact Factor C Sushi 4-5 + Asn624-A3G3F to measure the exact pairwise Gal-Gal distances (L-M, L-N, M-N) and Sushi 4 clearances.
+- Note on off-site binding: The PI noted that a rigid multivalent/site-anchored binder for Asn624 has minimal chance of multivalent cross-engagement at other Factor C glycosylation sites (e.g., Asn523); the primary selectivity challenge is the ~90% competing glycoforms AT Asn624 itself (and avoiding false positives on Run 2 where A3G3F is 0% while A3G0F/A3G1F/A2G1F/A4G2F total ~46%).
+- No extra wet-lab control mutants are being ordered in Round 1 — 100% of our design and synthesis budget goes to testing actual candidate binders first.
+
+4. QUESTIONS FOR DEEP BIOPHYSICAL REASONING (3 FOCUSED QUESTIONS)
+
+Q1. EPITOPE SELECTION: MULTI-GAL CHELATION VS. BRANCH-POINT + GAL RECOGNITION
+Given the exact mass-spec competitor profile (67-71% G0, 14-19% G1, 7% A4G2F, 9.7% A3G3F in Run 1, 0% A3G3F in Run 2):
+- Do you agree that proximal core-Fuc stem anchoring must be abandoned as the primary binding determinant (since 88-97% of competitors share it identically)?
+- To achieve high selectivity against BOTH G0 (70%) AND G1 (A3G1F/A2G1F, 14-19%), and ideally against A4G2F (7%): what is the minimum viable carbohydrate epitope? Specifically, compare:
+  (A) Engaging BOTH terminal Gal residues on the omega-free 2,4-branched alpha1,3-Man arm simultaneously (Gal-L + Gal-M, plus the intervening beta1,2/beta1,4-GlcNAc branch fork) +/- a Sushi 4 protein anchor;
+  (B) Engaging ALL THREE terminal Gal residues (Gal-L + Gal-M + Gal-N) via a compact trivalent/3-pocket binder (analogous to the mammalian asialoglycoprotein receptor ASGPR, which achieves >100-1,000x G3 >> G2 >> G1 selectivity);
+  (C) Engaging 2 Gal residues + a steric exclusion wall against A4G2F's beta1,6-GlcNAc on alpha1,6-Man O6.
+- Quantitatively, what selectivity factor (fold-Kd difference) can realistically be achieved between A3G3F (G3) vs A3G1F (G1) vs A4G2F (G2) under (A), (B), and (C), given that A4G2F can also present 2 Gal residues (potentially on the alpha1,3-Man 2,4-fork itself, or across alpha1,3 + alpha1,6 arms)?
+
+Q2. BEST PROTEIN ARCHITECTURE TO RECOGNIZE 2 OR 3 TERMINAL GAL RESIDUES ON A SINGLE A3G3F GLYCAN
+Now that the core problem is discriminating G3 (A3G3F) from G0/G1/A4G2F at Asn624 (rather than glycan vs bare protein):
+- Should we abandon monomerizing a single-Gal lectin (like Gal-binding C-type lectin PDB 1AFB, whose single pocket only rejects G0 and gives at most ~3x statistical avidity for G3 over G1)?
+- Instead, which architecture gives the highest probability of sub-micromolar to nanomolar affinity AND sharp G3 >> G1/G0 (and ideally G3 > A4G2F) discrimination in Round 1 wet-lab testing? Please evaluate and rank:
+  1. Compact engineered 2-pocket or 3-pocket Gal-lectin array (e.g., engineering a compact tandem/fused dimer or trimer of a small monomeric Gal-binding lectin such as Galectin-3 CRD, engineered monomeric 1AFB CRD, or a beta-trefoil lectin like Ricin-B/EW29/MytiLec whose 3 native Gal pockets sit ~15-22 A apart on a single ~130-150 aa rigid globular fold!);
+  2. De novo single-domain twin-pocket / concave cradle (RFdiffusion-AA / BoltzGen / LigandMPNN) designed directly onto the MD-sampled Gal-L + Gal-M (2,4-branch) di-LacNAc crown (+/- Gal-N);
+  3. Flexible vs semi-rigid multi-lectin fusion tuned to the exact MD-measured Gal-L/M/N inter-Gal distances (~12-26 A) so intra-glycan chelation on a single A3G3F dominates over intermolecular crosslinking.
+- In particular, please critically evaluate whether natural 3-pocket beta-trefoil Gal-lectins (or engineered Galectin/C-type lectin compact arrays) are a hidden goldmine here — including their real geometric match to A3G3F's 3 Gal tips, whether they risk cross-linking Factor C molecules, and whether adding a single Sushi 4 contact is even necessary or beneficial once 2-3 Gal pockets are engaged.
+
+Q3. COMPUTATIONAL DESIGN & COUNTER-SCREENING WORKFLOW FOR ROUND 1
+Given our live computational stack (AlphaFold3, RFdiffusion-AA/BoltzGen, LigandMPNN, Rosetta-sugars, and 100 ns multi-seed explicit-solvent AMBER/GLYCAM MD):
+- What exact structural metrics from our running 100 ns Asn624-A3G3F MD trajectory should we extract first to pick the optimal multi-Gal geometry (e.g., joint P(d_LM, d_LN, d_MN) distance distributions, solvent exposure, clash-free approach cones relative to intact 994-aa Factor C)?
+- What is the cleanest, highest-signal computational pipeline to generate and filter Round 1 designs (remember: zero extra control mutants in Round 1, designs only), and what is the minimum high-leverage AF3 + explicit-solvent MD counter-screening panel (e.g., A3G3F positive vs A3G0F, A3G1F, and A4G2F isomers at Asn624) that reliably predicts true G3-over-G1/G2/G0 selectivity without wasting compute?

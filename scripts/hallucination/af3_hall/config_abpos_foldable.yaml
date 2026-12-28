@@ -1,0 +1,38 @@
+# Foldable alpha/beta heterodimer start (benchmark vs AFhall): A = protein G B1 domain (GB1, 56 aa), B = protein L B1 domain (64 aa, N14D
+# to remove its NGS sequon). Both: b-hairpin + helix + b-hairpin fold, hydrophobic core, 0 Cys / 0 Pro / 0 sequon. Loss dual, AB+ only.
+name: abpos_foldable_gb1_pl
+binder_seq: "MTYKLILNGKTLKGETTTEAVDAATAEKVFKQYANDNGVDGEWTYDDATKTFTVTE,MEEVTIKANLIFADGSTQTAEFKGTFEKATSEAYAYADTLKKDNGEYTVDVADKGYTLNIKFAG"
+states:
+  - name: AB_pos
+    weight: 1.0
+    chains:
+      - type: protein
+        id: A
+        mutable: true
+        protomer: A
+      - type: protein
+        id: B
+        mutable: true
+        protomer: B
+steps: 100
+proposals_per_step: 1
+num_recycles: 1
+num_diffusion_samples: 1
+flash_attention: triton
+backend: in_memory
+T_init: 0.01
+half_life: 1000.0
+temp_schedule: exp
+margin: 0.0
+mutation_rate: "3-1"
+mutation_method: frequency_adjusted
+mask_mode: all
+exclude_aa: "CP"
+forbid_sequon: true
+losses: "dual"
+loss_weights: "1.0"
+seed: 0
+tmp_root: <DATA_ROOT>/tmp
+jax_cache_dir: <DATA_ROOT>/tmp/jax_cache_af3
+out_root: <DATA_ROOT>/pd/runs
+log_dir: <DATA_ROOT>/logs

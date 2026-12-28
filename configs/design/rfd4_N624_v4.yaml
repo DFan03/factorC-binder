@@ -1,0 +1,9 @@
+# RFD4-Proteina binder spec for Factor C N624 v4 (arm2 436-650 intact-context, 60-100 aa binder, junction residues excluded from C_HOT).
+# Substituted by scripts/design/n624_v4.py prep: __TARGET_CIF__, __CONTIG__, __HOTSPOTS__ (UniProt / label_seq_id numbering).
+binder:
+  input: __TARGET_CIF__
+  contig: "60-100, /0, __CONTIG__"
+  conditions:
+    C_CRDGRP: {1: [{select: "sel('A/*/*/[N,CA,C,O]')"}]}   # target backbone internal coordinates fixed
+    C_SEQ: {true: [{select: "sel('A')"}]}                   # target sequence fixed
+    C_HOT: {true: [{select: "sel('A/*/[__HOTSPOTS__]')"}]}  # intact-surface N624 patch only (no truncation ends)

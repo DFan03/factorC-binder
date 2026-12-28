@@ -1,0 +1,1 @@
+factorC_legacy_agents_claude_2026-12-16.tgz sha256=cb21883b79da57f6d06aa55b4a3ef9dd535e2179c300f3c2db57e7c0da8d8852 -> work:<DATA_ROOT>/factorC-binder/archive/factorC_legacy_agents_claude_2026-12-16.tgz (agents/ + .claude/, archived 2026-12-16)

@@ -1,0 +1,36 @@
+{
+  "_comment": "Single source of truth for make_inputs.py and analyse.py. Numbering = UniProt P28175 (full precursor, 1-1019). Domain ranges from TASK.md.",
+  "glycan_states": false,
+  "glycan_states_comment": "stage 1 = bare only; set true to regenerate glycan-added (NAG/M3G2) inputs (stage 2 TODO)",
+  "mature_start": 26,
+  "mature_end": 1019,
+  "flank": 10,
+  "seeds": [1, 2, 3, 4, 5],
+  "dry_construct": "Sushi4",
+  "domains": {
+    "EGF": [102, 137], "Sushi1-3": [140, 323], "LCCL": [325, 421], "CTLD": [436, 568],
+    "Sushi4": [574, 636], "Sushi5": [689, 750], "S1": [763, 1019]
+  },
+  "sites_annotated": [523, 534, 624, 740, 767, 912],
+  "sites_key": [523, 624, 767],
+  "constructs": {
+    "full":      {"chains": [[26, 1019]], "flank": false, "note": "full mature chain = zymogen (single chain)"},
+    "CTLD":      {"chains": [[436, 568]]},
+    "Sushi4":    {"chains": [[574, 636]]},
+    "CTLD-Sushi4": {"chains": [[436, 636]]},
+    "Sushi4-Sushi5": {"chains": [[574, 750]]},
+    "S1":        {"chains": [[763, 1019]]},
+    "Sushi5-S1": {"chains": [[689, 1019]]},
+    "activated": {"chains": [[26, 762], [763, 1019]], "flank": false, "glycans": false,
+                  "note": "cleaved at 762/763: chain A heavy+linker, chain B protease; no covalent link between the chains unless interchain_disulfide is set"}
+  },
+  "interchain_disulfide": null,
+  "interchain_disulfide_comment": "optional [res_in_chain_A, res_in_chain_B] in full-precursor numbering (both Cys). Only used for Boltz-2 (bond constraint, UNTESTED). AF3 cannot bond polymer-polymer; Chai-1 not evaluated by its authors. Leave null unless taken from UniProt.",
+  "glycans": {
+    "NAG": {"label": "single GlcNAc", "residues": ["NAG"], "edges": []},
+    "M3G2": {"label": "N-glycan core Man3GlcNAc2",
+             "residues": ["NAG", "NAG", "BMA", "MAN", "MAN"],
+             "edges": [[1, 2, "O4", "C1"], [2, 3, "O4", "C1"], [3, 4, "O3", "C1"], [3, 5, "O6", "C1"]]}
+  },
+  "glycan_link": {"protein_atom": "ND2", "glycan_atom": "C1"}
+}

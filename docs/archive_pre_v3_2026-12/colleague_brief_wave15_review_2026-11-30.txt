@@ -1,0 +1,156 @@
+================================================================================
+INDEPENDENT SCIENTIFIC REVIEW BRIEF (2026-11-30 UTC)
+Project: Site- and Glycoform-Selective E. coli Protein Binders for A3G3F at Factor C N624
+================================================================================
+
+Context for the Reviewer:
+Please review our protein-design strategy, failure diagnostics, and active compute
+allocations from first principles. You do not need any prior project context; all
+biological constraints, measured mass-spectrometry numbers, structural observations,
+and live compute jobs are summarized below.
+
+--------------------------------------------------------------------------------
+1. GOAL & MEASURED LC-MS/MS GLYCOPROTEOMICS GROUND TRUTH
+--------------------------------------------------------------------------------
+Target Objective:
+Design a diverse panel (~24-48+ candidates) of E. coli-expressible (0 cysteines)
+protein binders that specifically recognize the core-fucosylated tri-antennary
+tri-galactosylated N-glycan A3G3F (FA3G3; GnT-IV 2,4-branched 12-sugar glycan,
+0% sialic acid) attached specifically at glycosylation site N624 (UniProt P28175,
+Sushi 4 domain) on Factor C, in a target working concentration window of ~25-50 nM.
+
+Measured LC-MS/MS Competitor Profile Across Lots and Sites:
+- N624 Batch 1 (target positive lot):
+  * 9.68% A3G3F (target glycoform)
+  * 66.6% G0 (0-galactose)
+  * 13.9% G1 (1-galactose)
+  * 7.1% A4G2F (2-galactose tri-antennary)
+  * 2.7% bare / unglycosylated
+  * 97.3% core-fucosylated overall
+- N624 Batch 2 (matched negative lot):
+  * 0% A3G3F
+  * 71.2% G0
+  * 19.4% G1
+  * 6.8% A4G2F
+  * 2.6% bare / unglycosylated
+  * 87.6% core-fucosylated overall
+- Off-site decoy N523 (on the neighboring CTLD domain):
+  * 24.95% A3G3F (2.58x higher abundance than at N624!)
+- Other glycosylation sites on Factor C:
+  * N912: 10.55% G3
+  * N767: 0% A3G3F
+
+Four Disqualifying Failure Traps (Strictly Gated Against):
+(a) Core-fucose / chitobiose stem gripping: 88-97% of glycans on both positive
+    and negative lots carry core fucose, so stem-dominant binding destroys
+    glycoform specificity.
+(b) Off-site N523 cross-reactivity: N523 carries 2.58x more A3G3F than N624, so
+    any binder whose Sushi 4 site anchor fails risks binding N523-A3G3F instead.
+(c) Bare Sushi 4 binding: binding sugar-free Sushi 4 tightly on its own
+    (bare-target interface pTM >= 0.30) destroys glycan dependence.
+(d) Single-galactose promiscuity: relying on a single-galactose pocket cannot
+    distinguish 3-galactose A3G3F from 1- or 2-galactose competitors (G1, A4G2F).
+
+--------------------------------------------------------------------------------
+2. CORE DESIGN IDEAS — WHAT WORKED VS. WHAT FAILED SO FAR
+--------------------------------------------------------------------------------
+Idea 1: Rigid 3-Arm Coiled-Coil + Attenuated Galectin-3 (C173S) Trimer +
+        Pre-Existing Detuned Sushi 4 Mini-Binder
+- Architecture: Three cysteine-free human Galectin-3 (C173S) domains (138 aa
+  each), attenuated via N174A or R144S to ~200-500 uM per pocket, fused to a
+  rigid orthogonal heterotrimeric coiled coil (CC-Tri-ABC) so all 3 pockets must
+  simultaneously match the A3G3F 3-galactose geometry. One subunit is paired with
+  a pre-existing 79-aa de novo Sushi 4 mini-binder that has been detuned so it
+  does not bind sugar-free Sushi 4 on its own.
+- Positive signal on base trimer: 2.5 ns explicit-solvent MD on the base trimer
+  showed 100% (3/3) galactose pocket occupancy.
+- Failure mode with short linkers (4-7 aa linker + 9 aa trimer hinge):
+  0/4 designs passed. The 79-aa Sushi 4 mini-binder stayed clash-free against the
+  trimer in 3D (minimum distance 3.09 A), but its C-terminus sits 24.2 A straight-
+  line (27-42 A steric-free arc) away from Gal-3. A 4-7 aa linker physically
+  could not span both targets simultaneously and ripped A3G3F covalent bonds
+  during structure prediction.
+- Effect of lengthening linkers (14-20 aa linker + 15-18 aa hinge):
+  Immediately fixed Sushi 4 docking (interface ipTM ~0.49-0.52) and cleared the
+  core fucose (0 core-fucose contacts in 3/4 designs). However, the positive
+  batch still yielded 0/4 full passes due to narrow misses: either 2/3
+  galactoses satisfied plus a minor clash against full-length Factor C, or minor
+  bond strain in the A4G2F competitor check. Matched N523 off-site and bare-
+  target controls for these lengthened designs are still finishing.
+
+Idea 2: Purpose-Built De Novo Sushi 4 Locks Grown Directly Beside the
+        A3G3F-Bound Trimer
+- Architecture: Instead of tethering a pre-existing Sushi 4 binder via a 14-20 aa
+  flexible linker, generate all-atom de novo backbones (RFdiffusion / Proteina,
+  N=48) directly beside the A3G3F-bound trimer so the Sushi 4 lock sits in
+  immediate reach (0 long flexible tether required, and 0 contacts with the
+  neighboring Sushi 5 domain).
+
+Idea 3: De Novo Structure-Prediction Hallucination of Compact 3-State Cradles
+- Architecture: Co-optimize three states simultaneously without three bulky
+  138-aa natural lectins: (1) N624-A3G3F ON, (2) sugar-free Sushi 4 OFF, and
+  (3) stable folded unbound state.
+
+Idea 4: Proposed Next Pilot — Miniaturized De Novo Gal-3 Arms (~75-85 aa)
+- Quantitative rationale: Only 6-7 amino acids (~5%) of the 138-aa Galectin-3
+  domain actually contact galactose on a curved 40-43 aa 4-strand beta-sheet
+  (S3-S6; 0 metal ions, 0 cis-prolines), whereas ~95 aa (~70%) form a bulky
+  backing shell that causes steric crowding near the N624 glycan stem and the
+  trimer interface.
+- Proposed pilot: Fix that 40-43 aa curved pocket sheet plus second-shell H-bond
+  buttresses in 3D, replace the ~95-aa backing shell with 2 compact alpha-helices
+  (~35-40 aa), and strictly gate candidates on unbound pocket pre-organization
+  (apo RMSD <= 0.8-1.0 A) plus explicit-solvent MD before trimerizing.
+
+Deprioritized Paths:
+- Passive single-chain 3-helix bundle hubs: soft predicted confidence
+  (pLDDT ~39-68) and lack a Sushi 4 site lock.
+- Single-Ca2+ C-type lectins / 18-Cys ASGPR: a single pocket cannot distinguish
+  3-galactose A3G3F from G1/G2, and heavy disulfide content impairs cytoplasmic
+  E. coli expression.
+
+--------------------------------------------------------------------------------
+3. CURRENTLY RUNNING COMPUTE JOBS (LIVE MULTI-GPU / TPU)
+--------------------------------------------------------------------------------
+- Local GPU Server (A100 80 GB, 100% busy):
+  40/48 de novo Sushi 4 mini-protein backbones generated; finishing the final 8
+  backbones prior to sequence design (LigandMPNN / ProteinMPNN) and
+  heterotrimer AlphaFold 3 validation.
+- Cloud GPU #1 (NVIDIA RTX PRO 6000 Blackwell 96 GB):
+  Running 50 ns explicit-solvent OpenMM MD (AMBER ff14SB + GLYCAM_06j-1 + OPC
+  water, 3 fs HMR, ~202,219 atoms) on the base
+  3x Gal-3 (N174A) + coiled-coil trimer at ~276-285 ns/day (~4.3 hours ETA) to
+  verify sustained 3-galactose engagement.
+- Cloud GPU #2 (A100 40 GB):
+  Running AlphaFold 3 unbound folding (apo) checks for our multi-state cradle
+  binder designs.
+- Cloud GPUs #3 & #4 (2x L4 24 GB):
+  Running N523 off-site and bare-target controls for the lengthened-linker trimer
+  + Sushi 4 lock designs, plus A4G2F 2-galactose competitor specificity screens.
+- Cloud TPU (TPU v6e-1 32 GB HBM):
+  Our continuous v6e-1-only retry daemon just triggered a live TPU v6e-1
+  assignment (tpu-v6e1-s-euw4a1-3j23u39d550gv), currently pending session-name
+  adoption so it can run compact AlphaFold 3 3-state hallucination jobs
+  (<= 1,536 tokens).
+
+--------------------------------------------------------------------------------
+4. THREE FOCUSED REVIEW QUESTIONS
+--------------------------------------------------------------------------------
+Q1 (Architecture Priority):
+Among (a) further tuning the pre-existing Sushi 4 lock + coiled-coil Gal-3
+trimer, (b) purpose-built de novo Sushi 4 locks grown directly beside the
+trimer, (c) miniaturized ~75-85 aa de novo Gal-3 arms, or (d) an alternative
+architecture we have not considered, which gives the highest real wet-lab
+probability of true A3G3F-at-N624 selectivity?
+
+Q2 (Thermodynamics of N523 vs. N624 with Flexible Linkers):
+Because N523 carries 2.58x more A3G3F than N624 (24.95% vs. 9.68%), with a
+14-20 aa flexible tether between the trimer and the Sushi 4 lock, what
+individual Gal-3 pocket Kd window and Sushi 4 lock Kd window avoid turning the
+trimer alone into an N523 binder at ~25-50 nM?
+
+Q3 (Compute Allocation):
+Given our active runs (50 ns trimer MD + 48 de novo Sushi 4 locks + 3-state
+hallucination + negative counter-screens), what should we double down on next,
+and what should we drop or short-circuit?
+================================================================================

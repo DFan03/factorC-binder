@@ -1,0 +1,69 @@
+EXTERNAL TECHNICAL AUDIT BRIEF: MULTIVALENT GLYCAN BINDER SCREEN & SCORING RECOVERY
+Date: 2026-12-01
+
+1. BIOLOGICAL GOAL & ASSAY SETUP
+Target: Horseshoe crab coagulation Factor C (994-aa intact proenzyme). We aim to bind specifically to the tri-antennary, tri-galactosylated N-glycan A3G3F (12 sugars, 3 terminal galactose [Gal] residues, core fucose, 0 sialic acid) at glycosylation site N624 (9.68% occupancy in batch 1, 0% in batch 2). Major competing glycans at N624 are 67-71% non-galactosylated G0, 14-19% mono-galactosylated G1 (including A3G1F), and 7% bi-galactosylated A4G2F, with 88-97% core fucosylation. Off-target site N523 also carries 24.95% A3G3F.
+
+Binder concept tested here: Single-gene homotrimeric coiled-coil ("CC-Tri") fusion presenting 3 identical copies of a de novo miniaturized Galectin-3 carbohydrate-recognition domain (79-85 aa per monomer). The miniaturized domains preserve the natural Trp/Arg/Asn Gal-binding pocket while removing the bulky backside of natural 138-aa Gal-3C that sterically clashes with Factor C's adjacent C-type lectin-like domain (CTLD).
+
+Computational screen: 11 designed mini-Gal3 homotrimers + 1 natural full-size Gal-3C homotrimer positive control + 1 pocket-ablated negative control (7A_ctl, 7 binding-site residues mutated to Ala), evaluated in AlphaFold 3 (AF3) across 3 random seeds x 5 diffusion samples = 15 models per (construct, state):
+- Phase A (all 13 constructs, 78 AF3 jobs): on-target N624-A3G3F vs 1-Gal decoy N624-A3G1F.
+- Phase B (controls + Phase-A passers, 3 states): N624-A3G0F (0-Gal decoy), N624-A4G2F-Iso1 (2-Gal decoy), and off-target site N523-A3G3F.
+
+Passing criteria on N624-A3G3F (pos_pass): >=1 covalently intact AF3 sample, 3/3 terminal Gal engaged (heavy-atom contacts <=4.5 A), 3/3 Trp/Tyr CH-pi stacking contacts to Gal, axial Gal-O4 H-bond geometry satisfied, 0 core-fucose contacts (core_fuc_c45 == 0, to prevent cross-reactivity with the 88-97% core-fucosylated background), and 0 steric clashes <3.0 A against intact 994-aa Factor C (full_bare_clash_3A == 0).
+
+2. WHAT WENT WRONG & HOW WE FIXED IT
+Initial automated post-processing reported 0 intact models and blank metrics for all 13 constructs (including controls). Investigation showed no biological or AF3 failure:
+- Primary bug: The scoring script looked strictly for an unprefixed filename (summary_confidences.json) inside each sample directory, whereas AF3 writes job- and seed-prefixed filenames (<job>_seed-*_sample-*_summary_confidences.json). Every sample failed the existence check and was silently skipped (n_inspected = 0).
+- Masked bugs: Two downstream defects were hidden behind the skipped loop: an unprefixed confidences.json lookup instead of our existing globbing helper, and a typo calling a nonexistent covalent-bond checker name instead of check_covalent_glycan_bonds(cx, ...).
+- Masking label & test gap: When 0 samples were inspected, the aggregator unconditionally recorded status = "BROKEN_GLYCAN_BONDS" instead of "MISSING_AF3_OUTPUTS", disguising a file-lookup bug as a biophysical failure. No unit tests existed for this specific multi-seed wrapper script.
+
+Recovery: All 93 completed AF3 runs on our compute server (78 Phase A jobs = 390 samples; 15 Phase B control jobs = 75 samples) were intact on disk. After fixing the file-lookup helper, bond-checker call, missing-output status label, and adding a regression test suite (20/20 tests passing), we re-scored all 93 runs on CPU with zero GPU compute wasted. Phase B runs for the newly identified Phase-A passing designs are staged and currently held pending this audit.
+
+3. RE-SCORED DATA TABLE (PHASE A: 13 CONSTRUCTS x 15 MODELS/STATE)
+Columns:
+- Intact/15: covalently intact AF3 models out of 15 pooled (3 seeds x 5 samples)
+- Gal_ipTM: mean AF3 interface pTM between binder chains and the 3 terminal Gal sugars
+- Gal/CHpi: terminal Gal tips engaged (out of 3) / Trp-Tyr CH-pi contacts (out of 3)
+- CoreFuc: heavy-atom contacts <=4.5 A to core fucose (must be 0)
+- Clash3A: heavy-atom clashes <3.0 A against intact 994-aa Factor C (must be 0)
+- A3G1F_Pass: decoy N624-A3G1F result (intact/15, Gal_ipTM, Gal engaged, CoreFuc)
+
+A. 4 DESIGNED MINI-GAL3 HOMOTRIMERS THAT PASSED PHASE A (pos_pass=True):
+Construct                 | Intact | Gal_ipTM | Gal/CHpi | CoreFuc | Clash3A | A3G1F Decoy
+104_m01_h7 (split_nc, H7) |  4/15  |  0.4800  |   3 / 3  |    0    |    0    | PASS (4/15 intact, ipTM 0.65, 1 Gal, CoreFuc 0)
+104_m01_h9 (split_nc, H9) |  6/15  |  0.4633  |   3 / 3  |    0    |    0    | PASS (6/15 intact, ipTM 0.53, 1 Gal, CoreFuc 0)
+94_m01_h9  (split_nc, H9) |  7/15  |  0.4600  |   3 / 3  |    0    |    0    | PASS (11/15 intact, ipTM 0.71, 1 Gal, CoreFuc 0)
+74_m02_h9  (cterm, H9)    |  1/15  |  0.4733  |   3 / 3  |    0    |    0    | PASS (14/15 intact, ipTM 0.76, 1 Gal, CoreFuc 0)
+(All 4 satisfied Gal-O4 H-bond geometry: min distance 2.336-2.602 A.)
+
+B. CONTROLS (Phase A + completed Phase B controls):
+Construct                 | Intact | Gal_ipTM | Gal/CHpi | CoreFuc | Clash3A | A3G1F Decoy
++ctl (full Gal-3C N174A)  | 12/15  |  0.6567  |   3 / 3  |    3    |  107    | FAIL (1/15 intact, ipTM 0.44, 1 Gal, CoreFuc 10)
+-ctl (7A_ctl mutant)      | 14/15  |  0.0400  |   1 / 0  |    0    |    0    | PASS (12/15 intact, ipTM 0.03, 0 Gal, CoreFuc 0)
+Note on +ctl Phase B controls: passed N624-A3G0F (1/15 intact, ipTM 0.0, 0 Gal, CoreFuc 0) and N523-A3G3F (10/15 intact, ipTM 0.70, 3 Gal, CoreFuc 0), failed N624-A4G2F-Iso1 (4/15 intact, ipTM 0.55, 2 Gal, CoreFuc 4).
+
+C. SUMMARY OF THE 7 FAILING DESIGNS (all passed A3G1F decoy with CoreFuc 0):
+- 64_m02_h9 (10/15 intact): hit 3/3 Gal, 3/3 CH-pi, CoreFuc 0, ipTM 0.5467, but failed severe CTLD clash (Clash3A = 104).
+- 113_nat_h9 (7/15), 113_nat_h7 (2/15), 18_nat_h9 (7/15): hit 3/3 Gal & CH-pi (ipTM 0.49-0.5633), failed CoreFuc (2, 6, 3) and/or minor clashes (0, 1, 3).
+- 64_m02_h7 (9/15 intact): failed CoreFuc (10), CH-pi (1/3), Clash3A (1), ipTM 0.1133.
+- 6_m03_h9 (2/15 intact): CoreFuc 0, Clash3A 0, failed <3 Gal (2/3 Gal, 2/3 CH-pi, ipTM 0.51).
+- 6_m03_h7 (0/15 intact on N624-A3G3F; 13/15 intact on A3G1F): all 15 target-state samples had AF3 covalent glycan bond tears.
+
+4. THREE FOCUSED AUDIT QUESTIONS
+Q1 (Positive-Control Paradox):
+Our automated round-level audit flagged the run as ASSAY_INVALID because the natural full-size Gal-3C positive control failed pos_pass due to 107 clashes against Factor C's CTLD domain (plus 3 core-fucose contacts), even though it cleanly engaged 3/3 Gal (Gal_ipTM = 0.6567). That 107-atom CTLD clash is the exact structural defect our miniaturized 79-85 aa Gal-3 domains were engineered to eliminate—and 4 mini-Gal3 designs achieved 0 clashes and 0 core-fucose contacts. Should we (a) separate the positive control criterion into a glycan-engagement control (full Gal-3C passes 3/3 Gal) vs a clash-free design criterion, and proceed to Phase B (24 AF3 jobs) for the 4 passing mini-Gal3 designs, or (b) halt until we construct a clash-free positive control?
+
+Q2 (15-Sample Intact-Model Pooling Bias):
+AF3 frequently produces torn covalent glycosidic/N-linkage bonds in multi-antennary N-glycans. Our pipeline pools 15 diffusion models (3 seeds x 5 samples), discards torn models, and scores only the top-ranked covalently intact model. One of the 4 passing designs (74_m02_h9) had only 1/15 intact models on N624-A3G3F (vs 4/15, 6/15, and 7/15 for the other three, and 14/15 on A3G1F). Is 1/15 intact acceptable for advancing a candidate to Phase B counter-screening (and later MD), or should we require a minimum intact fraction (e.g., >=3/15 intact across >=2 independent seeds)?
+
+Q3 (QA Guardrail):
+Given the "0 inspected samples silently mislabeled as BROKEN_GLYCAN_BONDS" bug, what 1-2 minimal invariant assertions should we enforce in every future AF3 scoring pipeline so that missing files or untested wrapper scripts cannot masquerade as biological results?
+
+5. HOW TO REPLY (TOKEN-EFFICIENT PLAIN TEXT FORMAT)
+Please reply in PLAIN TEXT ONLY (no Markdown headers, bolding, tables, or preamble; do not restate the prompt). Keep the entire reply between 250 and 350 words using this exact structure:
+
+Q1 VERDICT: [PROCEED / HALT / MODIFY] - <2-3 concise sentences>
+Q2 VERDICT: [ACCEPT / THRESHOLD=<X/15>] - <2-3 concise sentences>
+Q3 GUARDRAILS: <2 numbered one-line invariant assertions>
+RED FLAGS (if any): <1-2 short bullets or NONE>

@@ -1,0 +1,57 @@
+# Wave 10 — 1-Day Autonomous Master Plan (`V3B_S4S5` M2 Lock -> Batch-1 Fusion -> DE-M1)
+
+**Author:** Platinum (`Pt`, Scientific Director) | **Date:** `2026-11-28` | **Directive:** Ensure separate module binding first -> fuse -> use **AF3-Guided Directed Evolution** for unsolved problems without mature tools.
+**Hard Guardrails:** Stage-1 `N624-B02` FROZEN; `0 Cys / 0 Pro / 0 sequon` on ALL *de novo* M2 + linkers; `WT_LECTIN-*` Pro waiver segregated (`9` native Pros on `Gal3C`); never rank attenuation rungs by AF3 `ipTM`; never use `>= 15 aa` linkers; per-round `argon_audit.py --check-round` gates.
+*(Note: Per Pt's no-SSH rule, `052_sa_s10_1` CIF on `work` was not fetched via SSH; exact auto-detection + shave rules below run directly inside the rescue script on `work`.)*
+
+---
+
+## 1. Root-Cause Findings: Formal Retraction of Electrostatic Law & Verified Anti-Drift Mechanism
+
+### 1.1 Formal Retraction & Verified Mechanism (`n=40` Audit + Shrake-Rupley SASA + `tmol 0.2.0`)
+- **Formal Retraction:** Our initial "Electrostatic Law of CTLD Resistance" (claiming global anionic net charge `<= -2` repels `CTLD` and drives `Pocket #4` selectivity) is **retracted**. Shrake-Rupley SASA on `full_bare_model.cif` shows `CTLD (411..548)` surface `+/- = 15/18` (`-0.32 e/1kA^2`), `Sushi4 (549..632)` `6/7` (`S+/S- = 1.07`), `Sushi5_core (670..726)` `8/5` (`+0.85 e/1kA^2`), and `Pocket #4` `3/2` (`S+/S- = 2.15`), whereas the actual `CTLD_drift_patch` is mildly cationic (`+1`) and **`34.3%` hydrophobic**. In the full `n=40` audit, **`6/11` drifted binders were already anionic (`net -2..-14`, including `4` anionic `099` sisters)**, while higher-basic `099_E55D_hall_s15/s25` stayed on `Pocket #4` (`ctld=0`).
+- **Verified Root Cause (AF3 Confidence Cliff + Hydrophobic Cleft Packing):** Adding `CTLD` dilutes binder-to-target signal across a **`1.78x` crop expansion (`178 -> 316 aa`)**, triggering a bistable AF3 confidence cliff where unbound monomers pack nonspecifically into the hydrophobic `CTLD–Sushi4` cleft (`10/10` drifted poses have `ipTM = 0.10–0.28`, `iface_PAE = 16.62–25.37 A` vs `4.73–8.73 A` on `Pocket #4` stayers, and `0/10` primary clashes with `CTLD`).
+- **Orthogonal `tmol 0.2.0` (`beta2016_cart` 2-repeat Cartesian relax) Confirmation:** On-target `Pocket #4` beats drifted `CTLD` poses by **`-7.12 REU` mean** (`-59.53` vs `-52.41 REU`; best `052_K64A_S35G = -68.65 REU`) and wins **both** matched same-sequence pairs (`099_sa_s15_2`: `-61.05` vs `-52.10 REU`; `073_sol6`: `-52.33` vs `-47.19 REU`), while drifted poses suffer high desolvation (`Post_lk +52.14` vs `+39.16`) and large pre-relax clashes (`073_hall` `Pre_rep = 805.66`).
+- **Updated Wave-3 Rule:** Drop `--anionic-mpnn-bias` and hard `net <= -2`; use **unbiased hybrid `SolubleMPNN + ProteinMPNN`** on **all-beta (`REQUIRE_ALL_BETA=1`, `max_single_helix_frac <= 0.15, n_ss_segments >= 6`)** backbones, and enforce **`ctld_comp_iface_pae <= 8.0 A`** alongside `ctld_comp_ipTM >= 0.70`, `ctld_c45 == 0`, and **folded core-preserved interface-mutated `*_iface_ctl`** negative controls.
+
+### 1.2 Immediate Step-1: M2 Rescue Micro-Round (`2026-11-28_n624_wave10_m2_v3b_rescue`, `~15–20 min` GPU)
+Execute immediately after `beta2` Stage C finishes (only for whichever BB still needs polish):
+1. **BB #1 (`v3b_s4s5_099_sa_s15_3_E55{Q,D}` — `R27` Tight-H-Bond Shave, ONLY if `beta2` Stage C still flags `B:27 ARG NH1 <-> A:713 ASN OD1` `< 2.2 A`):**
+   - **CRITICAL SEQUON TRAP CAUGHT:** Local sequence pos `25..29 = E25 L26 R27 F28 T29` -> **`R27N` creates a forbidden `N27-F28-T29` sequon (`sequon_cnt = 1`) — FORBID `R27N`!**
+   - Test ONLY the `0/0/0`-clean panel **`R27{Q, K, H, S, T, A}`** on top `E55Q` & `E55D` (`<= 8` seqs -> `411..726` CTLD + 3-seed `+A3G3F`, `~4 min`). **`R27Q` & `R27S/T`** relieve the `2.01 A` contact directly via side-chain steric shaving.
+2. **BB #2 (`v3b_s4s5_052_sa_s10_1` — `87 aa` all-beta `hfrac=0.00`, `primary_ipTM=0.8600`, `ipSAE=0.3748`, `intra_anchor_clash_22A=0`, `d624=22.89 A` C-term, `+21.7 A` N523 margin!):**
+   - **Auto-Inspect on `work` (`< 2 s` CPU):** Load `052_sa_s10_1_primary_s1_model.cif`, align `Sushi4+Sushi5_core` (`138` CAs) onto `full_bare + A3G3F`, and extract:
+     - exact binder residue(s) `R_gly` with heavy-atom dist `< 3.0 A` to grafted `A3G3F` (`3` atoms),
+     - exact binder residue(s) `R_loop` with heavy-atom dist `< 2.5 A` to holo loop `630..669` (`1` atom).
+   - **Phase 2a (`~6 min` GPU):** Test **`052_sa_s10_1` WT** directly on `411..726` bare & `549..726 + A3G3F` (AF3 with live `A3G3F` often flexes the glycan 2 A out of the way!) **PLUS** single/double **side-chain clash shaves** (`R_gly -> {A, S, G, T, Q}`, `R_loop -> {A, S, G}`, filtered strictly for `0/0/0` & `net_charge <= -2`, `<= 12` seqs) through `549..726 + A3G3F` -> `411..726` CTLD (`ctld == 0`)!
+   - **Phase 2b (Conditional AF3-Guided Directed Evolution, `~8 min` GPU — ONLY if `052` shaves hit `gly_cl3 == 0` on `549..726` yet flip to CTLD on `411..726`):** Run `15`-step evolutionary/MCMC loop mutating ONLY non-core solvent-exposed basic residues (`K/R -> E/D/T/S/Q`) + `R_gly` on `411..726` (`ctld_pen + ctld_clash + gly_clash == 0`), aborting if `seed=1` `ctld > 0` at step `10`.
+3. **Gate:** Combined `099` + `052` (`>= 2` distinct BBs, 3-seed `+A3G3F`, `apo`, `homodimer`, `2 r5_ctl < 0.35`, `ReGlyco N624 >= 0.80 / N523 >= 0.90`) MUST pass `argon_audit.py --check-round --profile m2_anchor --min-pass-count 2` (`exit 0`) BEFORE Batch-1 Fusion!
+
+---
+
+## 2. 1-Day Autonomous Master Plan (Hours `0 -> 24`, Strictly Sequential Gates)
+
+### Phase A — Batch-1 Heterobivalent Fusion (`WT_Gal3C-C173S x [099, 052]`, `~35–50 min`, Immediately After M2 `exit 0`)
+- **Linker Ladder Extension (APPROVED WITH HARD GUARDRAIL):** Both `099` (`d624 = 26.3–27.4 A`) and `052` (`d624 = 22.9 A`) have `best_fusion_term = C` -> topology **`[M2]–[linker]–[WT_Gal3C-C173S]`**.
+  - Because static grafted `M2_099 C-term <-> Gal3C N-term = 55.99 A` while flexible `A3G3F` torsions swing `±18–25 A` and `Gal3C`'s native `10-aa` N-tail (`L113–P122`) adds `~28 A`, **extend the `C-term` closed-loop grid from `{4, 6, 8}` to `{4, 6, 8, 10}`** (`L10_GGGGS2` = **`10 aa`, `~35–38 A` contour** — NOT `40 aa`, strictly `< 15 aa`!), where **`L10` is ONLY tried if `L8` fails `dual_engagement_ok` or `stretch_frac > 0.85` AND strictly requires `fusion_n523_gly_c45 == 0` on BOTH `ctlds4s5_n523_only` AND `ctlds4s5_dual_n523_n624`**!
+- **Correct AND-Gate Metric (Avoid `Δ_ipTM` Trap!):** Never gate attenuation rungs on `dual_prot_ipTM - bare_prot_ipTM >= +0.25` (attenuated `10–50 µM` M2 still folds to high `bare_prot_ipTM` in AF3!). Instead require:
+  1. `StaB-ddG + tmol` calibrated M2 attenuation (`R1_mild +1–2`, `R2_mid +2–3.2`, `R3_weak +3.2–4.5`, `ThermoMPNN-D <= +0.5/+1.0`, AF3 pose `RMSD <= 1.5 A`),
+  2. **M1 Glyco AND-Gate:** `dual_m1_glyco_ipTM >= 0.60` (`m1_n624_gly_c45 >= 15`), `bare_m1_prot_c45 <= 10`, **`m1_glyco_ipTM(dual) - m1_bare_prot_ipTM(bare) >= +0.45`**,
+  3. **`dual_engagement_ok == 1`** across `3/3` seeds on `411..726 + DUAL(N523+N624)` (`n523 == 0, ctld == 0`) + `full994_clash_3A == 0` + all `3` matched controls calibrated (`double_null`, `m1_dead`, `m2_dead`).
+- **AF3-Guided Directed Evolution Fallback for Fusion (`~25 min`, ONLY if closed-loop `L4..L10` fails `dual_engagement_ok` or `apo_noncollapse`):** Evolve **ONLY the linker sequence (`6–12 aa`, `0/0/0`) + `±3 aa` M2/Gal3C junction residues** (locking both domain cores!) over `5` generations × `8` variants/gen (`40` AF3 evals) optimizing `dual_engagement_ok + m1_glyco_ipTM + prot_ipTM - 2.0*I(n523>0) - 0.5*apo_collapse`.
+
+### Phase B — Novel Unsolved Problem: AF3-Guided Directed Evolution for Batch-2 M1 (`~3–5 h`, After Batch-1 Fusion `exit 0`)
+Because zero-shot RFD4 + LigandMPNN hit `0/4` on `Sushi4+A3G3F` (`0.09–0.17`, `100%` protein drift), deploy **AF3-Guided Directed Evolution (GA / Elitist Population Search)** on two prioritized tracks:
+
+| Track | Starting Scaffold & Mutable Set | MSA Handling (CRITICAL!) | Multi-State Evolutionary Fitness (Every Generation!) | Budget & Circuit Breaker | Verdict |
+|---|---|---|---|---|---|
+| **DE-M1A (PRIMARY):** `Gal3C-C173S` Loop Evolution for `N624`-Context & `A3G3F` Triantennary Selectivity | Start from **`WT_Gal3C-C173S`** (`0.85 / bare 0.12`). **LOCK** core + 7 canonical β-Gal pocket residues (`H158,N160,R162,N174,W181,E184,R186`). Mutate **ONLY `~18` outer extended-groove/rim residues** (loops flanking `S1–S3`, `S4–S5`, `S6b` facing `A3G3F` branches `I-L/J-M/K-N`, `0 Cys / 0 sequon`, preserving `9` native Pros). | Real `wt_gal3c_c173s_data.json` with **ALL `~18` mutable positions masked to `'-'` in homolog rows + `templates=[]`** so AF3 scores every loop mutation without WT-MSA override! | `G = 8` gens × `P = 12` variants/gen (`1–2` muts/gen, top `3` elites + recombination). Fitness: `1.0*glyco_ipTM(S4+A3G3F) + 1.0*ipsae_gly(A3G3F) + 0.5*multi_antenna_bonus(>=2 of L/M/N) - 2.0*max(0, bare_S4_ipTM - 0.20) - 1.0*max(0, glyco_ipTM(S4+Man3) - 0.30) - 0.8*max(0, glyco_ipTM(S4+A2G2F) - 0.70)`. **Hard kill if `bare_S4_ipTM >= 0.20`!** | `~96` variants × `~45 s` = **`~75 min` GPU**; Gen-3 orthogonal `2`-seed gate (`min_seed >= 0.80, bare < 0.20, A3G3F - A2G2F > +0.05` or `multi_antenna >= 2` else pivot/stop); final `full994` + `411..726` dual check. | **DEFAULT PICK #1** (highest win rate!) |
+| **DE-M1B (SECONDARY MOONSHOT):** De Novo `0/0/0` Beta-Sandwich Evolution | Start from top `2` folded sugar-pocket seeds (`ntf2_04` `f_bur_gal=0.99`, `apo=86`; or best `0/0/0` beta-pocket BB). Mutate pocket + rim (`25` pos, `0/0/0`, `ala <= 0.25`). | Single-seq (`de novo`). | `G = 8` gens × `P = 12` (`1–2` muts/gen). Fitness: `1.0*glyco_ipTM(S4+A3G3F) + 0.6*free_LacNAc_ipTM + 1.0*ipsae_gly - 2.0*max(0, bare_S4_ipTM - 0.20) - 0.5*m1_s4_prot_c45/50`. **MANDATORY `2`-seed min gating every `2` gens** (prevents Recovery #1 single-seed `0.58 -> 0.08` overfit!). | `~90 min` GPU; **HARD STOP at Gen 3** if `min_seed glyco_ipTM < 0.35` or `bare_ipTM >= 0.20` across all `12` variants! | **RUN ONLY AFTER** Batch-1 Fusion + DE-M1A! |
+
+---
+
+## 3. Autonomous Execution Order & Stop Gates (`0 -> 24 h`)
+1. **Hour 0–0.5 (`NOW`):** Finish `beta2` Stage C -> run **Step-1 M2 Rescue (`099` `R27{Q,K,H,S,T,A}` if needed + `052_sa_s10_1` auto-shave/CTLD)** -> `argon_audit.py --check-round --profile m2_anchor --min-pass-count 2` (`exit 0` locks `>= 2` distinct BBs!).
+2. **Hour 0.5–1.5:** Launch **`n624_wave10_batch1_fusion.py`** (`WT_Gal3C-C173S x [099, 052]`, `L4..L10` closed-loop, 4-rung attenuation, `411..726` dual-glycan, `full994`, `3` controls) -> `argon_audit.py --check-round --profile linked_fusion --min-pass-count 2` (`exit 0` locks Batch-1 wet-lab deliverable!). If `L4..L10` stalls -> run `25`-min junction Directed Evolution.
+3. **Hour 1.5–3.0:** Launch **Track DE-M1A (`Gal3C-C173S` Outer-Loop Directed Evolution)** with masked-homolog MSA & hard `bare_S4_ipTM < 0.20` negative selection -> if `>= 1` variant improves `A3G3F`-vs-`A2G2F`/`Man3` selectivity or `full994` (`> 0.60`), plug directly into Batch-2 fusion (`[DE-Gal3C] x [099, 052]`).
+4. **Hour 3.0–5.0 (Optional Moonshot):** If Batch-1 & DE-M1A pass cleanly, run **Track DE-M1B** (`de novo 0/0/0` M1 Directed Evolution with Gen-3 `min_seed >= 0.35` hard breaker) and/or **Wave-3 All-Beta `V3B_S4S5`** (unbiased hybrid `SolubleMPNN + ProteinMPNN`, `REQUIRE_ALL_BETA=1`, `ctld_comp_iface_pae <= 8.0 A`, `*_iface_ctl`) for BB #3–#4 backup diversity.

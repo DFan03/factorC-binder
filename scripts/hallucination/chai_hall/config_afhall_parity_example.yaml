@@ -1,0 +1,88 @@
+# AFhall (dmitropher/af2_multistate_hallucination) GitHub-Example Parity Benchmark on Chai-1
+# Replicates AFhall's flagship README example:
+#   `./AF2_multistate_hallucination.py --oligo AB+,AA-,BB- --L 50,50`
+#   - 2 evolving chains A (50 aa) and B (50 aa)
+#   - State 1 ('AB_pos', weight +1.0): heterodimer A + B (positive design)
+#   - State 2 ('AA_neg', weight -0.5): homodimer A + A (negative off-target)
+#   - State 3 ('BB_neg', weight -0.5): homodimer B + B (negative off-target)
+#   - Loss: 'dual' = 0.5 * ((1 - pLDDT) + (1 - pTM)), AFhall exponential T_init=0.01 half_life=1000
+name: afhall_parity_ab_dual
+mode: multistate
+multistate_objective: weighted_sum
+target_pdb: null
+target_seq: null
+site_index: null
+
+seq_lengths:
+  A: 50
+  B: 50
+
+states:
+  - name: AB_pos
+    weight: 1.0
+    binder_chain: B
+    target_chain: A
+    entities:
+      - type: protein
+        name: A
+        seq_ref: A
+      - type: protein
+        name: B
+        seq_ref: B
+    loss: dual
+    loss_weights: "1"
+    require_gate: false
+
+  - name: AA_neg
+    weight: -0.5
+    binder_chain: B
+    target_chain: A
+    entities:
+      - type: protein
+        name: A
+        seq_ref: A
+      - type: protein
+        name: A_copy
+        seq_ref: A
+    loss: dual
+    loss_weights: "1"
+    require_gate: false
+
+  - name: BB_neg
+    weight: -0.5
+    binder_chain: B
+    target_chain: A
+    entities:
+      - type: protein
+        name: B
+        seq_ref: B
+      - type: protein
+        name: B_copy
+        seq_ref: B
+    loss: dual
+    loss_weights: "1"
+    require_gate: false
+
+n_chains: 1
+steps: 50
+proposals_per_step: 2
+n_samples: 1
+aggregate: mean
+T_init: 0.01
+half_life: 1000.0
+temp_schedule: exp
+margin: 0.0
+refresh_every: 0
+mutation_rate: "3-1"
+mutation_method: frequency_adjusted
+select_positions: random
+freeze_core: false
+forbid_cp: true
+forbid_sequon: false
+
+recycles: 1
+diffusion_steps: 200
+workers: 1
+write_jsonl: true
+final_top_k: 3
+final_samples: 3

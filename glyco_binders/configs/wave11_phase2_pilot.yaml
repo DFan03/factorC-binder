@@ -1,0 +1,153 @@
+# Wave 11 Phase 2 Pilot Config — Pure De Novo Constrained AF3H (Seed #1 on native Sushi4 + N624 A3G3F)
+# Target runtime host: work (A100-80GB), output -> <DATA_ROOT>/pd/runs/wave11_phase2_pilot
+# DO NOT launch until Argon Gate B audit returns ACCEPTED.
+
+name: wave11_phase2_pilot_seed1
+job: wave11_phase2_pilot_seed1
+arm: glyco
+hotspot_mode: ALPHA16_LACNAC_HKN
+source_backbone: m1v3_opt1a_v3_cath_3_40_50_15_lmpnn10
+
+out_dir: <DATA_ROOT>/pd/runs/wave11_phase2_pilot
+log_dir: <DATA_ROOT>/logs
+tmp_root: <DATA_ROOT>/tmp
+
+# Native real_seq Factor C Sushi4 (mature 549..632, 84 aa; P28175 N624 = mature 599 = local A:51 NGT)
+target_fasta: <DATA_ROOT>/protein-design/glyco_binders/inputs/sushi4_549_632_mature.fasta
+target_n_pos: 51
+target_n624_1based: 51
+glycoform: A3G3F
+target_msa_json: <DATA_ROOT>/pd/runs/2026-11-20_factorC_predict/af3_msa_cache/msa_full/msa_full_data.json
+include_bare: true
+
+# Seed #1 (140 aa, Rossmann alpha+beta cath_3_40_50, 0 Cys / 0 Pro / 0 sequon, apo_pLDDT=89.96, full_bare_clash=0/0)
+binder_seq: MKVLLVVLGAGSVGTAAAIKYLDKNLDDVKAVLLVDSSAATLTAAKATLEARYSDLDIHTFQADYRDAAQREALVKYIIDLAKKYKVDEIKVFDATRKHERDREQWEAGLAAFKTALKTEAAKYNIKVEFTEVTAASLAA
+binder_length: 140
+
+# AF3 buckets: glyco = 84 + 140 + 146 = 370 <= 384; bare = 224 <= 256; apo = 140 <= 256
+buckets: [256, 384]
+model_dir: /opt/soft/alphafold3/models
+jax_cache_dir: <DATA_ROOT>/tmp/jax_cache_af3
+
+# MCMC annealing schedule (120 steps)
+steps: 120
+seed: 20261128
+T_init: 0.04
+half_life: 40.0
+temp_schedule: exp
+margin: 0.0
+proposals_per_step: 1
+mutation_rate: 3-1
+mutation_method: ligand_mpnn_biased
+mpnn_dir: <DATA_ROOT>/pd/tools/LigandMPNN
+mpnn_checkpoint: <DATA_ROOT>/pd/weights/mpnn/ligandmpnn_model_params/ligandmpnn_v_32_010_25.pt
+mpnn_python: <DATA_ROOT>/miniforge3/envs/mpnn/bin/python
+mpnn_temp: 0.3
+mpnn_refresh_interval: 5
+wf_cap_frac: 0.12
+
+# Interface mask + hygiene lock (0 Cys / 0 Pro / 0 N-X-S/T sequon)
+mask_mode: interface
+interface_dist: 6.0
+p_nonint: 0.15
+mask_refresh_interval: 10
+mask_states: [glyco]
+exclude_aa: CP
+forbid_sequon: true
+allow_init_forbidden: false
+
+# Fix 1: Lazy 2-seed min(s1, s2) gating + rotating seed pool [11, 22, 33] every 15 steps
+lazy_two_seed: true
+two_seed_gate_iptm: 0.25
+seed_pool: [11, 22, 33]
+seed_rotate_interval: 15
+second_seed_offset: 100
+
+# Fix 2: In-loop lazy apo monomer state (bucket 256, every 3 steps + eager on improve)
+include_apo: true
+lazy_apo_interval: 3
+apo_bucket: 256
+apo_plddt_target: 0.85
+apo_ptm_target: 0.70
+apo_holo_rmsd_max: 1.5
+w_apo_plddt: 1.5
+w_apo_ptm: 1.0
+w_apo_holo_rmsd: 0.40
+w_apo_solubility: 0.45
+
+# Fix 6a: Eager-on-improve bare counter-state + sub-epitope mean glycan_iptm (H=MAN, K=NAG, N=GAL) + heavy ipsae_glycan_min
+lazy_bare_interval: 3
+losses: glyco_delta
+loss_weights: "1.0"
+glycan_iptm_agg: sub_epitope_mean
+glycan_sub_epitope_chains: [H, K, N]
+w1_ipsae_glyco: 0.50
+w2_delta_iptm: 0.75
+w3_delta_ipsae: 0.75
+w_glycan_iptm: 1.50
+w_ipsae_glycan: 2.50
+w_protein_iptm_pen: 1.50
+protein_iptm_floor: 0.15
+w5_rmsd_core: 0.10
+w_binder_plddt: 0.25
+
+# Fix 3: Glycan pocket burial (f_bur_gly >= 0.60) + buried unsatisfied -OH penalty + CH-pi (3.5-4.5 A Trp/Tyr) + capped hbonds <= 12
+w4_hbonds_glycan: 0.05
+hbonds_glycan_cap: 12
+w_f_bur_gly: 0.80
+f_bur_gly_target: 0.60
+w_buried_unsat_oh: 0.15
+w_ch_pi: 0.15
+ch_pi_min_dist: 3.5
+ch_pi_max_dist: 4.5
+ch_pi_trp_tyr_only: true
+w_glycan_contacts: 0.20
+w_nonstem_sugars: 0.20
+
+# Fix 4: Secondary structure & rigidity guard
+ss_frac_min: 0.55
+n_ss_segments_min: 3
+max_single_helix_frac_max: 0.55
+rg_norm_max: 2.55
+w_ss_frac: 1.50
+w_ss_segments: 0.50
+w_single_helix: 2.00
+w_rg_norm: 1.00
+
+# Fix 5: Raw AF3 stereo tolerance (anomer scoped to root R1 + <4.5A contacted sugars) + two-tier hard-reject vs soft clash
+glyco_stereo_raw_af3: true
+hard_reject_stereo_hack: true
+glyco_hard_fail_loss: 1000000.0
+glyco_clash_cutoff: 2.20
+glyco_severe_clash_cutoff: 1.85
+glyco_min_clash_hard_cutoff: 1.50
+glyco_hard_clash_185_min_count: 2
+glyco_hard_clash_220_min_count: 6
+w_sugar_clash: 0.40
+glyco_contact_anomer_cutoff: 4.5
+glyco_max_inter_sugar_bond: 2.20
+glyco_min_rg_ratio: 0.60
+w_stereo_penalty: 0.50
+
+# Fix 6b: CPU < 5 ms intact 994-aa Factor C full_bare steric exclusion map (bounded log barrier, hard cap 2.00)
+full_bare_steric_cif: <DATA_ROOT>/pd/runs/2026-11-20_factorC_predict/af3/full_bare/full_bare_model.cif
+full_bare_s4_range: [549, 632]
+full_bare_exclude_ranges: [[549, 632], [630, 669]]
+full_bare_clash_cutoff: 3.0
+w_full_bare_clash: 0.0
+w_full_bare_clash_trigger: 0.40
+w_full_bare_clash_cap: 1.60
+full_bare_clash_scale: 80.0
+
+# Fix 6c: Periodic SolubleMPNN non-interface fold projection every 15 steps (0 Cys / 0 Pro / 0 sequon)
+mpnn_project_interval: 15
+mpnn_project_model: soluble_mpnn
+mpnn_project_temp: 0.1
+mpnn_project_interface_dist: 6.0
+soluble_mpnn_checkpoint: <DATA_ROOT>/pd/weights/mpnn/ligandmpnn_model_params/solublempnn_v_48_020.pt
+
+# Trajectory & observability
+save_trajectory: accepted
+save_accepted_cifs: true
+solubility_log: true
+fastrelax: false

@@ -1,0 +1,9 @@
+# RFD4-Proteina binder spec, Factor C Sushi4 (UniProt 574-636), epitope around N624 (see epitope_N624.tsv in the run folder).
+# TARGET_CIF is substituted by scripts/design/run_rfd4_arm.sh (target = Chai-1 Sushi4_bare model cut to 574-636, UniProt numbering).
+binder:
+  input: __TARGET_CIF__
+  contig: "60-100, /0, A574-636"
+  conditions:
+    C_CRDGRP: {1: [{select: "sel('A/*/*/[N,CA,C,O]')"}]}   # target backbone geometry, free pose
+    C_SEQ: {true: [{select: "sel('A')"}]}                   # target sequence known
+    C_HOT: {true: [{select: "sel('A/*/[574,575,598,599,622,623,624,625,626,627,628]')"}]}   # epitope residues (all atoms)

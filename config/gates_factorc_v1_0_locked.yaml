@@ -1,0 +1,65 @@
+# Single Source of Truth for factorC-binder active hard gates (v1.0.0)
+# Edit ONLY with explicit PI approval + Carbon High pre-execution audit.
+# Regenerate AGENTS.md table via: python3 scripts/render_gates_doc.py --write
+
+gates_version: "1.0.0"
+status: "FROZEN_FOR_WETLAB_R1"
+effective_date: "2026-12-21"
+project: "factorC-binder"
+
+sequence_hygiene:
+  forbid_cys_count_max: 0
+  forbid_pro_count_max: 0
+  forbid_nxst_sequon: true
+  aa_only_orders: true
+  no_intentional_pocket_weakening: true
+
+process_and_tooling:
+  forbid_rfd3: true
+  mandatory_prefilter_fastrelax: true
+  intact_full_length_validation_required: true
+  max_seqs_per_parent_backbone: 2
+  client_device_sync_by_default: false
+
+cut_scar_and_domain_swap:
+  unmitigated_cut_scars_max: 0
+  cut_scar_delta_hyd_sasa_max: 250.0
+  apo2x_homodimer_ipsae_max: 0.30
+  apo2x_homodimer_iptm_max: 0.25
+  rod_collapse_rg_norm_max: 2.70
+
+natural_lectin_parity:
+  min_ch_pi_trp_tyr_count: 1
+  ch_pi_max_dist_A: 4.2
+  min_gal_o4_hbonds: 2
+  gal_o4_hbond_max_dist_A: 3.2
+  max_buried_oh: 0
+  max_core_fuc_contacts: 0
+  max_broken_glycan_bonds: 0
+  glycan_bond_max_dist_A: 2.2
+
+site_lock_foot:
+  kd_prot_uM_min: 200.0
+  kd_prot_uM_max: 1000.0
+  polar_bsa_min_A2: 150.0
+  polar_bsa_max_A2: 350.0
+  min_hb_sb: 2
+  max_hb_sb: 3
+  max_hyd_hotspots: 0
+
+md_stats:
+  min_replicates: 3
+  equilibrated_window_required: true
+  min_margin_sigma: 2.0
+  primary_duration_ns: 50.0
+  control_min_f_3gal: 0.80
+  offtarget_max_f_3gal: 0.20
+
+controls:
+  pos_ctl_id: "ctl_gal3c_wt_c173s"
+  neg_ctl_id: "ctl_core_fuc_stem_doa"
+  intact_factorc_len_aa: 994
+  canonical_n624_mature_resi: 599
+  canonical_n523_mature_resi: 498
+  canonical_n767_mature_resi: 742
+  canonical_n912_mature_resi: 887

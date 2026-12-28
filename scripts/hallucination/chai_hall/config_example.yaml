@@ -1,0 +1,28 @@
+# chai_hall example config (all keys optional; defaults in chai_hall/config.py). Smoke-test style run for Factor C N624.
+name: example
+target_pdb: <DATA_ROOT>/pd/runs/2026-11-20_N624_dryrun20_archive/target/target_Sushi4_574-636.pdb
+site_index: 50            # N624 = 51st residue of the cut target (0-based 50)
+seq_file: <DATA_ROOT>/pd/runs/2026-11-20_N624_dryrun20_archive/design_dryrun_N624.tsv   # column 'sequence' (+ 'design_id')
+seq_ids: null             # restrict to these design_ids
+n_chains: 4               # parallel chains (cycled over the start sequences)
+steps: 200
+proposals_per_step: 4     # batched proposals per chain and step; best gate-passing one is tested
+n_samples: 3              # diffusion samples (seeds) per proposal
+aggregate: mean           # mean | median (median ignores one outlier pose among 3)
+T_init: 0.02              # loss is in [0,1]; T halves every half_life steps (AFhall schedule)
+half_life: 150
+margin: 0.02              # noise hurdle added to delta (set from the 5-seed noise measurement)
+refresh_every: 5          # re-score the current state with fresh seeds and average (winner's curse)
+mutation_rate: "3-1"      # mutations per proposal, stepped decay
+mutation_method: mpnn     # mpnn | frequency_adjusted | uniform   (C and P never allowed)
+select_positions: interface   # interface | interface_plddt | random
+loss: "plddt,iptm,ipsae,i_pae,ptm"
+loss_weights: "1,1,2,1,0.5"
+n624_contact_dist: 4.5    # hard gate (a): N624 side chain heavy atom to any binder heavy atom
+interface_cb_dist: 8.0    # hard gate (b): >= n624_min_binder_res binder residues with CB within this of N624 CB
+gate_min_frac: 0.6        # fraction of the n_samples that must pass both gates (0.6: 2 of 3; single outlier poses occur in ~1 of 10 samples)
+workers: 2                # Chai processes (each flock -s); set from the timing measurement
+final_top_k: 5
+final_samples: 5
+tmol_mode: off            # off | accepted | final
+tmol_max_energy: null

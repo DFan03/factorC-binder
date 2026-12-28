@@ -1,0 +1,11 @@
+# Inputs for scripts/handover/build_handover.py (one combined build: designs + controls). Data only; prose lives in docs/handover/text/.
+# Batch convention: batch_id = <site>-B<NN>_<YYYY-MM-DD> (date in UTC). A new batch = change these two lines (+ move/copy inputs).
+batch_id: N624-B02_2026-11-24
+batch_date: 2026-11-24   # must equal the date part of batch_id
+picks: results/N624_big/picks/picks.tsv
+controls: results/N624_big/picks/controls.tsv   # needs name, parent_name, sequence, status, rmsd_to_parent_relaxed; one '<design>-ctl' row per pick (fold_weak = not shipped)
+master_cols: docs/handover/{batch_id}/{batch_id}_master_cols.tsv   # design_id, plddt_binder, E_n624_10A (read-only copy of server master_table.tsv columns)
+glycan_score: docs/handover/{batch_id}/{batch_id}_glycan_block_score.tsv   # name, glycan_block_score_v2 (two columns of the server table, nothing else)
+out_dir: docs/handover/{batch_id}
+keep_list: results/N624_big/picks/handover_keep_N624-B02.txt   # optional: ship only these designs (+ their -ctl rows); remove the key (or use build_handover.py --all) for every pick
+force_controls: []   # optional: ship the -ctl row of these designs although status is fold_weak (all 3 current picks have status=ok)
